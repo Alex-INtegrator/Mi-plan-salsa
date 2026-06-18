@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S.A.L.S.A — Mi Plan de Vida</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080A0F; --surface: #0F1116; --surface2: #13161D;
+  --border: #1C1F28; --muted: #353A47; --dim: #5A6072;
+  --text: #C8D0DF; --hi: #EEF2FA;
+  --s: #E8915A; --a: #E86882; --l: #5AB4E8; --sa: #4ECBA0; --sa2: #A07CF0;
+}
+html, body { width:100%; height:100%; background:var(--bg); color:var(--text); font-family:'Space Grotesk',sans-serif; overflow:hidden; }
+.shell { display:grid; grid-template-rows:auto auto 1fr auto; height:100vh; padding:16px 20px 12px; gap:11px; }
+
+.topbar { display:flex; align-items:center; justify-content:space-between; }
+.top-eyebrow { font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); }
+.top-title { font-family:'DM Serif Display',serif; font-size:clamp(.9rem,1.4vw,1.15rem); color:var(--hi); }
+.clock-block { text-align:right; }
+.clock-time { font-size:clamp(1.2rem,2vw,1.7rem); font-weight:600; color:var(--hi); letter-spacing:.05em; font-variant-numeric:tabular-nums; }
+.clock-date { font-size:.6rem; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; }
+
+.salsa-band { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+.salsa-pill { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 13px; display:flex; align-items:center; gap:10px; position:relative; overflow:hidden; }
+.salsa-pill::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; background:var(--c); border-radius:10px 10px 0 0; }
+.salsa-letter { font-family:'DM Serif Display',serif; font-size:clamp(1.7rem,2.4vw,2.3rem); color:var(--c); line-height:1; flex-shrink:0; }
+.salsa-info { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.salsa-word { font-size:clamp(.68rem,.9vw,.82rem); font-weight:600; color:var(--hi); }
+.salsa-sub { font-size:.57rem; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.salsa-bar-wrap { margin-top:4px; height:3px; background:var(--border); border-radius:99px; overflow:hidden; }
+.salsa-bar-fill { height:100%; border-radius:99px; transition:width 1s ease; }
+
+.goals { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; overflow:hidden; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:11px 11px 9px; display:flex; flex-direction:column; gap:7px; position:relative; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.card::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; background:var(--accent); }
+.card-tag { display:inline-flex; align-items:center; gap:4px; font-size:.57rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent); border-radius:99px; padding:2px 7px; align-self:flex-start; pointer-events:none; }
+.card-tag::before { content:'↑'; font-size:.5rem; }
+.card-head { display:flex; align-items:flex-start; justify-content:space-between; pointer-events:none; }
+.card-icon { font-size:1.2rem; line-height:1; }
+.card-num { font-size:.55rem; font-weight:700; color:var(--dim); letter-spacing:.1em; }
+.card-title { font-family:'DM Serif Display',serif; font-size:clamp(.75rem,.92vw,.92rem); color:var(--hi); line-height:1.2; pointer-events:none; }
+
+.section-label { font-size:.52rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); opacity:.75; pointer-events:none; }
+.kpi-row { display:flex; flex-direction:column; gap:3px; pointer-events:none; }
+.kpi-item { background:color-mix(in srgb,var(--accent) 7%,transparent); border:1px solid color-mix(in srgb,var(--accent) 15%,transparent); border-radius:6px; padding:4px 7px; display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.kpi-name { font-size:.6rem; color:var(--text); line-height:1.3; flex:1; }
+.kpi-value-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:1px; flex-shrink:0; }
+.kpi-value { font-size:.82rem; font-weight:700; font-variant-numeric:tabular-nums; line-height:1; }
+.kpi-target { font-size:.52rem; color:var(--dim); }
+.kpi-bool { width:20px; height:20px; border-radius:5px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; }
+.kpi-bool.yes { background:color-mix(in srgb,var(--accent) 25%,transparent); color:var(--accent); }
+.kpi-bool.no  { background:var(--border); color:var(--dim); }
+.kpi-bar-wrap { height:2px; background:var(--border); border-radius:99px; overflow:hidden; margin-top:1px; }
+.kpi-bar-fill { height:100%; border-radius:99px; transition:width .8s ease; }
+
+.quarterly-row { display:flex; flex-direction:column; gap:3px; pointer-events:none; }
+.q-item { display:flex; align-items:flex-start; gap:5px; padding:3px 6px; border-radius:6px; }
+.q-item.q-active { background:color-mix(in srgb,var(--accent) 12%,transparent); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent); }
+.q-item.q-done { opacity:.4; } .q-item.q-future { opacity:.3; }
+.q-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.q-item.q-done .q-dot { background:var(--dim); }
+.q-item.q-active .q-dot { background:var(--accent); box-shadow:0 0 4px var(--accent); animation:blink 2s ease-in-out infinite; }
+.q-item.q-future .q-dot { background:var(--border); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+.q-badge { font-size:.52rem; font-weight:700; color:var(--accent); flex-shrink:0; min-width:20px; }
+.q-item.q-done .q-badge { color:var(--dim); }
+.q-text { font-size:.6rem; color:var(--text); line-height:1.35; }
+.q-item.q-active .q-text { color:var(--hi); font-weight:500; }
+.now-tag { font-size:.48rem; font-weight:700; background:var(--accent); color:var(--bg); border-radius:99px; padding:1px 4px; margin-left:2px; }
+
+.ms-row { display:flex; flex-direction:column; gap:3px; pointer-events:none; }
+.ms { display:flex; align-items:flex-start; gap:5px; font-size:.58rem; line-height:1.3; padding:3px 5px; border-radius:5px; }
+.ms.done { opacity:.35; } .ms.active { background:color-mix(in srgb,var(--accent) 10%,transparent); border:1px solid color-mix(in srgb,var(--accent) 22%,transparent); } .ms.future { opacity:.25; }
+.ms-dot { width:4px; height:4px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.ms.done .ms-dot { background:var(--dim); } .ms.active .ms-dot { background:var(--accent); animation:blink 2s ease-in-out infinite; } .ms.future .ms-dot { background:var(--border); }
+.ms-yr { font-weight:700; color:var(--accent); min-width:22px; flex-shrink:0; font-size:.57rem; }
+.ms.done .ms-yr { color:var(--dim); }
+.ms-txt { color:var(--text); } .ms.active .ms-txt { color:var(--hi); font-weight:500; }
+
+footer { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border); padding-top:9px; }
+.global-progress { display:flex; align-items:center; gap:8px; }
+.gp-label { font-size:.57rem; color:var(--dim); letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; }
+.gp-track { width:110px; height:3px; background:var(--border); border-radius:99px; overflow:hidden; }
+.gp-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--s),var(--a),var(--l),var(--sa),var(--sa2)); background-size:200%; animation:flow 5s linear infinite; transition:width 1s ease; }
+@keyframes flow { 0%{background-position:0%} 100%{background-position:200%} }
+.gp-pct { font-size:.72rem; font-weight:700; color:var(--hi); }
+.quote { font-family:'DM Serif Display',serif; font-style:italic; font-size:clamp(.6rem,.82vw,.76rem); color:var(--dim); text-align:center; flex:1; padding:0 14px; transition:opacity .4s; }
+.year-strip { display:flex; align-items:center; gap:5px; }
+.ys-pip { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.ys-pip span { font-size:.5rem; font-weight:600; color:var(--dim); }
+.ys-pip.active span { color:var(--hi); }
+.pip { width:7px; height:7px; border-radius:50%; background:var(--border); }
+.ys-pip.done .pip { background:var(--dim); }
+.ys-pip.active .pip { background:var(--hi); box-shadow:0 0 6px rgba(238,242,250,.5); }
+.ys-line { width:14px; height:1px; background:var(--border); margin-bottom:11px; }
+.ys-line.done { background:var(--dim); }
+
+/* MODAL */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.82); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s; z-index:9999; -webkit-tap-highlight-color:transparent; }
+.overlay.open { opacity:1; pointer-events:all; }
+.modal { background:#13161D; border:1px solid #1C1F28; border-radius:16px; padding:22px 22px 18px; width:min(540px,92vw); position:relative; max-height:85vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.modal-top-bar { position:absolute; top:0;left:0;right:0; height:3px; border-radius:16px 16px 0 0; }
+.modal h2 { font-family:'DM Serif Display',serif; font-size:1.2rem; color:var(--hi); margin-bottom:4px; }
+.modal-tag { display:inline-block; font-size:.58rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:2px 8px; border-radius:99px; margin-bottom:11px; }
+.modal-vision { font-size:.74rem; color:var(--dim); line-height:1.6; margin-bottom:12px; }
+.modal-sec { font-size:.57rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:6px; margin-top:11px; }
+.pillars { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:4px; }
+.ptag { font-size:.63rem; padding:3px 8px; border-radius:99px; }
+
+.modal-quarterly { display:flex; flex-direction:column; gap:5px; }
+.mq-row { display:flex; gap:10px; align-items:flex-start; padding:6px 8px; border-radius:7px; }
+.mq-badge { font-size:.65rem; font-weight:700; min-width:52px; flex-shrink:0; }
+.mq-text { font-size:.72rem; color:var(--text); line-height:1.5; }
+.mq-active { border:1px solid rgba(255,255,255,.12); }
+.mq-active .mq-text { color:var(--hi); font-weight:500; }
+.mq-done { opacity:.4; }
+.mq-future { opacity:.35; }
+
+.modal-ms { display:flex; flex-direction:column; gap:5px; }
+.mm-row { display:flex; gap:9px; font-size:.72rem; }
+.mm-yr { font-weight:700; min-width:32px; }
+.mm-txt { color:var(--text); line-height:1.5; }
+
+.modal-kpis { display:flex; flex-direction:column; gap:9px; }
+.mkpi-block { border-radius:9px; padding:9px 11px; }
+.mkpi-name { font-size:.68rem; font-weight:600; color:var(--hi); margin-bottom:3px; }
+.mkpi-target { font-size:.6rem; color:var(--dim); margin-bottom:8px; }
+.mkpi-input-row { display:flex; align-items:center; gap:10px; }
+.mkpi-input-row label { font-size:.62rem; color:var(--dim); white-space:nowrap; min-width:50px; }
+.mkpi-input-row input[type=number] { background:#1C1F28; border:1px solid #353A47; color:var(--hi); font-family:inherit; font-size:.82rem; font-weight:700; padding:5px 8px; border-radius:6px; width:100px; text-align:center; -webkit-appearance:none; }
+.mkpi-input-row input[type=range] { flex:1; cursor:pointer; -webkit-appearance:none; height:4px; border-radius:99px; outline:none; }
+.bool-toggle { display:flex; gap:8px; }
+.bool-btn { flex:1; padding:8px; border-radius:8px; border:1px solid #1C1F28; font-family:inherit; font-size:.72rem; font-weight:600; cursor:pointer; background:#1C1F28; color:var(--dim); -webkit-tap-highlight-color:transparent; }
+.bool-yes { background:rgba(78,203,160,.2); border-color:rgba(78,203,160,.4); color:#4ECBA0; }
+.bool-no  { background:rgba(232,104,130,.15); border-color:rgba(232,104,130,.3); color:#E86882; }
+
+.prog-edit { margin-top:11px; padding-top:11px; border-top:1px solid #1C1F28; }
+.prog-edit > label { font-size:.58rem; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); display:block; margin-bottom:5px; }
+.prog-edit input[type=range] { width:100%; cursor:pointer; -webkit-appearance:none; height:4px; border-radius:99px; outline:none; }
+.prog-pct { font-size:.74rem; font-weight:700; margin-top:4px; }
+.save-btn { margin-top:10px; font-family:inherit; font-size:.74rem; font-weight:600; padding:10px 20px; border-radius:9px; cursor:pointer; display:block; width:100%; -webkit-tap-highlight-color:transparent; }
+.modal-close { position:absolute; top:13px;right:13px; background:#1C1F28; border:none; color:var(--dim); width:30px;height:30px; border-radius:50%; font-size:.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div>
+      <div class="top-eyebrow">Plan de vida · 2026 — 2031</div>
+      <div class="top-title">Los 5 elementos de mi felicidad</div>
+    </div>
+    <div class="clock-block">
+      <div class="clock-time" id="clock">--:--:--</div>
+      <div class="clock-date" id="dateStr">---</div>
+    </div>
+  </div>
+  <div class="salsa-band" id="salsaBand"></div>
+  <div class="goals" id="goalsGrid"></div>
+  <footer>
+    <div class="global-progress">
+      <span class="gp-label">Avance global</span>
+      <div class="gp-track"><div class="gp-fill" id="gBar" style="width:0%"></div></div>
+      <span class="gp-pct" id="gPct">0%</span>
+    </div>
+    <div class="quote" id="quoteEl"></div>
+    <div class="year-strip" id="yearStrip"></div>
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-top-bar" id="mBar"></div>
+    <button class="modal-close" id="mClose" type="button">✕</button>
+    <h2 id="mTitle"></h2>
+    <span class="modal-tag" id="mTag"></span>
+    <div class="modal-vision" id="mVision"></div>
+    <div class="modal-sec" id="mSecKpi"></div>
+    <div class="modal-kpis" id="mKpis"></div>
+    <div class="modal-sec" id="mSecQ"></div>
+    <div class="modal-quarterly" id="mQuarterly"></div>
+    <div class="modal-sec" id="mSecMs"></div>
+    <div class="modal-ms" id="mMs"></div>
+    <div class="prog-edit">
+      <label>Progreso general del objetivo</label>
+      <input type="range" min="0" max="100" id="mSlider">
+      <div class="prog-pct" id="mProgPct">0%</div>
+      <button class="save-btn" id="mSave" type="button">Guardar todo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var CY = new Date().getFullYear();
+var CM = new Date().getMonth() + 1;
+var CQ = CM <= 3 ? 1 : CM <= 6 ? 2 : CM <= 9 ? 3 : 4;
+
+var SALSA = [
+  { letter:'S', word:'Salud',       sub:'Cuerpo · Mente · Energía',      color:'#E8915A' },
+  { letter:'A', word:'Amor',        sub:'Pareja · Conexión · Presencia',  color:'#E86882' },
+  { letter:'L', word:'Libertad',    sub:'Financiera · Tiempo · Elección', color:'#5AB4E8' },
+  { letter:'S', word:'Simplicidad', sub:'Claridad · Foco · Lo esencial',  color:'#4ECBA0' },
+  { letter:'A', word:'Amistad',     sub:'Red · Reciprocidad · Calidad',   color:'#A07CF0' },
+];
+
+var goals = [
+  {
+    id:'salud', num:'01', icon:'🫀',
+    title:'Corazón de Atleta',
+    vision:'Energía alta, mente clara y cuerpo resistente — la base de todo lo demás.',
+    salsaIdx:0,
+    pillars:['Sueño','Movimiento','Nutrición','Gestión del estrés'],
+    kpis:[
+      { id:'dias_activos', name:'Días activos', type:'fraction', value:0, max:7, target:'5 / 7', unit:'días' },
+      { id:'nivel_estres', name:'Índice de estrés', type:'score', value:0, max:10, target:'Tendencia ↓', unit:'/10', invertColor:true },
+    ],
+    quarterly:[
+      { year:2026, q:3, text:'🚴 Vuelta al Lago en bicicleta — 2 días' },
+      { year:2026, q:4, text:'📸 Sesión de fotos físico expuesto con mi esposa' },
+      { year:2027, q:1, text:'🏊 Reto de natación — nuevo deporte' },
+      { year:2027, q:2, text:'🧘 Reto de flexibilidad y movilidad 60 días' },
+      { year:2027, q:3, text:'🚵 Expedición ciclismo de ruta — 3 días' },
+      { year:2027, q:4, text:'🏃 Evento de resistencia — cierre de año' },
+    ],
+    milestones:[
+      { year:2026, text:'Auditar rutina. Cerrar 2–3 puntos débiles.' },
+      { year:2027, text:'Sistema consolidado, métricas activas.' },
+      { year:2028, text:'Resiliencia bajo presión: viajes, trabajo intenso.' },
+      { year:2029, text:'Optimización fina: recuperación y longevidad.' },
+      { year:2031, text:'Mantenimiento pleno. Referente en tu entorno.' },
+    ]
+  },
+  {
+    id:'amor', num:'02', icon:'❤️',
+    title:'Amor con mi Esposa',
+    vision:'Una relación que crece, se celebra y se elige todos los días.',
+    salsaIdx:1,
+    pillars:['Presencia','Rituales','Yoga en pareja','Baile'],
+    kpis:[
+      { id:'noches_consciencia', name:'Noches de presencia consciente', type:'fraction', value:0, max:7, target:'2 / 7', unit:'noches' },
+      { id:'experiencia_agendada', name:'Experiencia futura agendada', type:'bool', value:0, target:'Sí cada semana' },
+    ],
+    quarterly:[
+      { year:2026, q:3, text:'💍 Celebración del matrimonio — Agosto' },
+      { year:2026, q:4, text:'📸 Sesión de fotos íntima + Viaje 3 días Diciembre' },
+      { year:2027, q:1, text:'🧘 Primer retiro o taller de yoga en pareja' },
+      { year:2027, q:2, text:'💃 Viaje de baile — convención o festival' },
+      { year:2027, q:3, text:'💍 Celebración aniversario + escapada íntima' },
+      { year:2027, q:4, text:'📸 Sesión de fotos anual + Viaje Diciembre' },
+    ],
+    milestones:[
+      { year:2026, text:'Diseñar 3–5 rituales fijos juntos.' },
+      { year:2027, text:'Una experiencia memorable planificada.' },
+      { year:2028, text:'Revisar y renovar la visión de pareja.' },
+      { year:2029, text:'Viaje o experiencia ligada a logros del plan.' },
+      { year:2031, text:'Celebración grande. Renovación o experiencia cumbre.' },
+    ]
+  },
+  {
+    id:'libertad', num:'03', icon:'💰',
+    title:'Libertad Financiera',
+    vision:'$7,800/mes — que tu dinero y sistemas trabajen para ti, no al revés.',
+    salsaIdx:2,
+    pillars:['Educación financiera','Inversión','SaaS / Consultoría','Automatización IA'],
+    kpis:[
+      { id:'tasa_ahorro',    name:'Tasa de ahorro e inversión', type:'percent',  value:0, max:100,  target:'20%+',        unit:'%' },
+      { id:'ingreso_pasivo', name:'Ingreso pasivo mensual',     type:'currency', value:0, max:7800, target:'Meta: $7,800', unit:'$' },
+    ],
+    quarterly:[
+      { year:2026, q:3, text:'📊 Optimizar fondo + modelo negocio + curso IA/finanzas' },
+      { year:2026, q:4, text:'💵 Primer ingreso externo + presupuesto 2027 + sistema automatizado' },
+      { year:2027, q:1, text:'🚀 Lanzamiento consultoría automatizada + formación completada' },
+      { year:2027, q:2, text:'⚙️ Sistema autónomo generando + primera inversión propia' },
+      { year:2027, q:3, text:'📈 Ingreso pasivo +$500/mes + primera publicación de autoridad' },
+      { year:2027, q:4, text:'🎉 10%+ gastos cubiertos + celebración financiada sin salario' },
+    ],
+    milestones:[
+      { year:2026, text:'Diagnóstico completo. Definir tu número.' },
+      { year:2027, text:'Eliminar deudas malas. Primer vehículo de inversión.' },
+      { year:2028, text:'Ingresos pasivos cubren 25% de gastos.' },
+      { year:2029, text:'Pasivos cubren 50–75% de gastos.' },
+      { year:2031, text:'En trayectoria clara hacia la libertad total.' },
+    ]
+  },
+  {
+    id:'libro', num:'04', icon:'📖',
+    title:'Publicar mi Libro',
+    vision:'Decisiones en incertidumbre — frameworks, cognición e IA para organizaciones.',
+    salsaIdx:3,
+    pillars:['LinkedIn + Newsletter','Entrevistas privadas','Escritura consistente','Publicación'],
+    kpis:[
+      { id:'dias_libro',  name:'Días de trabajo en el libro', type:'fraction', value:0, max:7,  target:'3 / 7', unit:'días' },
+      { id:'indice_caps', name:'Elementos del índice confirmados', type:'count', value:0, max:12, target:'Índice completo', unit:'secciones' },
+    ],
+    quarterly:[
+      { year:2026, q:3, text:'✍️ 3 posts LinkedIn + 3 entrevistas privadas de investigación' },
+      { year:2026, q:4, text:'📝 5 posts + primer artículo largo con insights' },
+      { year:2027, q:1, text:'📬 Newsletter mensual lanzada + 3 entrevistas nuevas' },
+      { year:2027, q:2, text:'🎙️ Primera conversación publicada con experto' },
+      { year:2027, q:3, text:'🎤 Primera charla o taller + Bloque III en escritura' },
+      { year:2027, q:4, text:'📚 Borrador completo + beta readers de la red' },
+    ],
+    milestones:[
+      { year:2026, text:'Tema, audiencia y mensaje central. Índice.' },
+      { year:2027, text:'Primer borrador completo.' },
+      { year:2028, text:'Revisión, edición, beta readers.' },
+      { year:2029, text:'Publicación y primeros lectores.' },
+      { year:2031, text:'Autoridad construida. ¿Segundo libro?' },
+    ]
+  },
+  {
+    id:'red', num:'05', icon:'🤝',
+    title:'Red de 100 Contactos',
+    vision:'100 personas de alto valor, elegidas con intención y reciprocidad real.',
+    salsaIdx:4,
+    pillars:['CRM personal','Entrevistas investigación','Eventos selectos','Reciprocidad'],
+    kpis:[
+      { id:'contactos_calificados', name:'Contactos mapeados y calificados', type:'count',    value:0, max:100, target:'20 en 2026',  unit:'personas' },
+      { id:'interacciones_valor',   name:'Interacciones de valor',           type:'fraction', value:0, max:7,   target:'2 / semana', unit:'contactos' },
+    ],
+    quarterly:[
+      { year:2026, q:3, text:'🗂️ CRM personal creado + 3 reuniones intencionales' },
+      { year:2026, q:4, text:'🎁 Valor hacia 10 contactos + criterios de selección finales' },
+      { year:2027, q:1, text:'👥 40 contactos en CRM + primera cena selecta (5–6 personas)' },
+      { year:2027, q:2, text:'🔗 Primera introducción estratégica + revisión semestral CRM' },
+      { year:2027, q:3, text:'🌐 70 contactos activos + evento donde tú eres el conector' },
+      { year:2027, q:4, text:'💌 80+ contactos + gesto especial hacia top 10 del año' },
+    ],
+    milestones:[
+      { year:2026, text:'Definir criterios. Mapear los primeros 20.' },
+      { year:2027, text:'40 contactos activos. CRM personal.' },
+      { year:2028, text:'60–70. Primeras colaboraciones y puertas.' },
+      { year:2029, text:'80–90. Red diversa en múltiples dimensiones.' },
+      { year:2031, text:'Los 100. Valor mutuo y selección consciente.' },
+    ]
+  },
+];
+
+var QUOTES = [
+  '"La felicidad no es una meta, es el camino que construyes cada día."',
+  '"Salud, Amor, Libertad, Simplicidad, Amistad — el resto es ruido."',
+  '"Un hombre con claridad sobre lo que quiere tiene energía inagotable."',
+  '"Lo que se mide, se mejora. Lo que se celebra, se repite."',
+  '"La constancia supera al talento cuando el talento no es constante."',
+  '"Cuida los cinco elementos y la vida se ordena sola."',
+  '"Cada semana es un voto por la vida que estás construyendo."',
+  '"El libro, el negocio y la red son el mismo sistema."',
+];
+
+// ── STATE (in-memory, no localStorage) ────────────────────────
+var state = {};
+goals.forEach(function(g) {
+  state[g.id] = { progress:0, kpis:{} };
+  g.kpis.forEach(function(k) { state[g.id].kpis[k.id] = 0; });
+});
+
+// Try localStorage safely
+function tryLoad() {
+  try {
+    var raw = localStorage.getItem('salsa_v3');
+    if (raw) {
+      var saved = JSON.parse(raw);
+      goals.forEach(function(g) {
+        if (saved[g.id]) {
+          state[g.id].progress = saved[g.id].progress || 0;
+          g.kpis.forEach(function(k) {
+            if (saved[g.id].kpis && saved[g.id].kpis[k.id] !== undefined) {
+              state[g.id].kpis[k.id] = saved[g.id].kpis[k.id];
+            }
+          });
+        }
+      });
+    }
+  } catch(e) {}
+}
+function trySave() {
+  try { localStorage.setItem('salsa_v3', JSON.stringify(state)); } catch(e) {}
+}
+tryLoad();
+
+function qStatus(year, q) {
+  if (year < CY) return 'q-done';
+  if (year > CY) return 'q-future';
+  if (q < CQ) return 'q-done';
+  if (q === CQ) return 'q-active';
+  return 'q-future';
+}
+function msStatus(y) { return y < CY ? 'done' : y === CY ? 'active' : 'future'; }
+
+function fmtValue(k, val) {
+  if (k.type === 'bool')     return val ? '✓' : '✗';
+  if (k.type === 'currency') return '$' + Number(val).toLocaleString();
+  if (k.type === 'percent')  return val + '%';
+  if (k.type === 'fraction') return val + '/' + k.max;
+  if (k.type === 'score')    return val + '/10';
+  return String(val);
+}
+function kpiBarPct(k, val) {
+  if (k.type === 'bool') return val ? 100 : 0;
+  return Math.min(100, Math.round((val / k.max) * 100));
+}
+function kpiColor(k, val, accent) {
+  if (!k.invertColor) return accent;
+  var pct = val / k.max;
+  if (pct <= 0.4) return '#4ECBA0';
+  if (pct <= 0.6) return '#E8C55A';
+  return '#E86882';
+}
+
+// ── SALSA BAND ─────────────────────────────────────────────────
+function renderSalsa() {
+  var band = document.getElementById('salsaBand');
+  band.innerHTML = '';
+  SALSA.forEach(function(s, i) {
+    var pct = state[goals[i].id].progress;
+    var el = document.createElement('div');
+    el.className = 'salsa-pill';
+    el.style.setProperty('--c', s.color);
+    el.innerHTML =
+      '<div class="salsa-letter">'+s.letter+'</div>' +
+      '<div class="salsa-info">' +
+        '<div class="salsa-word">'+s.word+'</div>' +
+        '<div class="salsa-sub">'+s.sub+'</div>' +
+        '<div class="salsa-bar-wrap"><div class="salsa-bar-fill" style="width:'+pct+'%;background:'+s.color+'"></div></div>' +
+      '</div>';
+    band.appendChild(el);
+  });
+}
+
+// ── GOAL CARDS ─────────────────────────────────────────────────
+function renderCards() {
+  var grid = document.getElementById('goalsGrid');
+  grid.innerHTML = '';
+  goals.forEach(function(g, gi) {
+    var s   = SALSA[g.salsaIdx];
+    var gst = state[g.id];
+
+    var kpiHTML = '';
+    g.kpis.forEach(function(k) {
+      var val    = gst.kpis[k.id];
+      var barPct = kpiBarPct(k, val);
+      var color  = kpiColor(k, val, s.color);
+      var valDisp = fmtValue(k, val);
+      var rightEl = k.type === 'bool'
+        ? '<div class="kpi-bool '+(val?'yes':'no')+'">'+(val?'✓':'✗')+'</div>'
+        : '<div class="kpi-value-wrap"><span class="kpi-value" style="color:'+color+'">'+valDisp+'</span><span class="kpi-target">'+k.target+'</span></div>';
+      kpiHTML += '<div class="kpi-item"><span class="kpi-name">'+k.name+'</span>'+rightEl+'</div>';
+      if (k.type !== 'bool') kpiHTML += '<div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:'+barPct+'%;background:'+color+'"></div></div>';
+    });
+
+    var qHTML = '';
+    var qItems = g.quarterly.filter(function(q) { return q.year === CY || q.year === CY+1; }).slice(0,4);
+    qItems.forEach(function(q) {
+      var st = qStatus(q.year, q.q);
+      var nowTag = st === 'q-active' ? '<span class="now-tag">Q'+q.q+'</span>' : '';
+      qHTML += '<div class="q-item '+st+'"><div class="q-dot"></div><span class="q-badge">Q'+q.q+(q.year!==CY?' \''+String(q.year).slice(2):'')+'</span>'+nowTag+'<span class="q-text">'+q.text+'</span></div>';
+    });
+
+    var msHTML = '';
+    g.milestones.filter(function(m){ return m.year >= CY; }).slice(0,2).forEach(function(m) {
+      var st = msStatus(m.year);
+      msHTML += '<div class="ms '+st+'"><div class="ms-dot"></div><span class="ms-yr">'+(m.year===2031?'30–31':m.year)+'</span><span class="ms-txt">'+m.text+'</span></div>';
+    });
+
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--accent', s.color);
+    card.setAttribute('data-goalidx', String(gi));
+    card.innerHTML =
+      '<div class="card-tag">'+s.letter+' · '+s.word+'</div>' +
+      '<div class="card-head"><div class="card-icon">'+g.icon+'</div><div class="card-num">'+g.num+'</div></div>' +
+      '<div class="card-title">'+g.title+'</div>' +
+      '<div class="section-label">KPIs</div><div class="kpi-row">'+kpiHTML+'</div>' +
+      '<div class="section-label">Este trimestre</div><div class="quarterly-row">'+qHTML+'</div>' +
+      '<div class="section-label">Próximos hitos</div><div class="ms-row">'+msHTML+'</div>';
+
+    grid.appendChild(card);
+  });
+
+  // Single delegated listener on grid
+  grid.ontouchend = null;
+  grid.onclick = function(e) {
+    var card = e.target;
+    while (card && card !== grid) {
+      if (card.classList && card.classList.contains('card')) {
+        var idx = parseInt(card.getAttribute('data-goalidx'));
+        openModal(idx);
+        return;
+      }
+      card = card.parentNode;
+    }
+  };
+
+  updateGlobal();
+  renderSalsa();
+}
+
+function updateGlobal() {
+  var avg = 0;
+  goals.forEach(function(g) { avg += state[g.id].progress; });
+  avg = Math.round(avg / goals.length);
+  document.getElementById('gPct').textContent = avg + '%';
+  document.getElementById('gBar').style.width = avg + '%';
+}
+
+// ── YEAR STRIP ─────────────────────────────────────────────────
+function renderYears() {
+  var years = [2026,2027,2028,2029,2030,2031];
+  var strip = document.getElementById('yearStrip');
+  strip.innerHTML = '';
+  years.forEach(function(y, i) {
+    var pip = document.createElement('div');
+    pip.className = 'ys-pip' + (y < CY ? ' done' : y === CY ? ' active' : '');
+    pip.innerHTML = '<div class="pip"></div><span>'+y+'</span>';
+    strip.appendChild(pip);
+    if (i < years.length-1) {
+      var line = document.createElement('div');
+      line.className = 'ys-line' + (y < CY ? ' done' : '');
+      strip.appendChild(line);
+    }
+  });
+}
+
+// ── MODAL ──────────────────────────────────────────────────────
+var activeGoalIdx = -1;
+var tempKpis = {};
+
+function openModal(gi) {
+  var g = goals[gi];
+  var s = SALSA[g.salsaIdx];
+  activeGoalIdx = gi;
+
+  // Colors
+  document.getElementById('mBar').style.background = s.color;
+  document.getElementById('mTitle').textContent = g.icon + ' ' + g.title;
+  var tag = document.getElementById('mTag');
+  tag.textContent = s.letter + ' · ' + s.word;
+  tag.style.color = s.color;
+  tag.style.background = s.color + '22';
+  tag.style.border = '1px solid ' + s.color + '44';
+  document.getElementById('mVision').textContent = g.vision;
+
+  // Section labels colored
+  ['mSecKpi','mSecQ','mSecMs'].forEach(function(id, i) {
+    var el = document.getElementById(id);
+    el.style.color = s.color;
+    el.textContent = ['KPIs Semanales','Hitos Trimestrales','Hitos Anuales'][i];
+  });
+
+  // Pillars
+  document.getElementById('mPillars').innerHTML = g.pillars.map(function(p) {
+    return '<span class="ptag" style="color:'+s.color+';background:'+s.color+'18;border:1px solid '+s.color+'33">'+p+'</span>';
+  }).join('');
+
+  // Quarterly
+  document.getElementById('mQuarterly').innerHTML = g.quarterly.map(function(q) {
+    var st = qStatus(q.year, q.q);
+    var check = st==='q-done' ? '✓ ' : st==='q-active' ? '▶ ' : '';
+    return '<div class="mq-row '+st+'" style="'+(st==='q-active'?'background:'+s.color+'14;border:1px solid '+s.color+'33':'')+'">'+
+      '<span class="mq-badge" style="color:'+s.color+'">Q'+q.q+' '+q.year+'</span>'+
+      '<span class="mq-text">'+check+q.text+'</span></div>';
+  }).join('');
+
+  // Annual
+  document.getElementById('mMs').innerHTML = g.milestones.map(function(m) {
+    var st = msStatus(m.year);
+    var check = st==='done'?'✓ ':st==='active'?'▶ ':'';
+    return '<div class="mm-row"><span class="mm-yr" style="color:'+s.color+'">'+(m.year===2031?'2030–31':m.year)+'</span><span class="mm-txt">'+check+m.text+'</span></div>';
+  }).join('');
+
+  // KPI editors
+  var gst = state[g.id];
+  tempKpis = JSON.parse(JSON.stringify(gst.kpis));
+
+  document.getElementById('mKpis').innerHTML = g.kpis.map(function(k) {
+    var val = gst.kpis[k.id];
+    var inputEl = '';
+    if (k.type === 'bool') {
+      inputEl = '<div class="bool-toggle">' +
+        '<button type="button" class="bool-btn '+(val?'bool-yes':'')+'" id="btn_yes_'+k.id+'" onclick="setBool(\''+k.id+'\',1)">✓ Sí</button>' +
+        '<button type="button" class="bool-btn '+(val?'':'bool-no')+'" id="btn_no_'+k.id+'" onclick="setBool(\''+k.id+'\',0)">✗ No</button>' +
+        '</div>';
+    } else if (k.type === 'currency' || k.type === 'count') {
+      inputEl = '<div class="mkpi-input-row">' +
+        '<label>'+k.unit+'</label>' +
+        '<input type="number" id="inp_'+k.id+'" value="'+val+'" min="0" max="'+k.max+'" step="'+(k.type==='currency'?50:1)+'" oninput="setKpi(\''+k.id+'\',this.value)">' +
+        '</div>';
+    } else {
+      inputEl = '<div class="mkpi-input-row">' +
+        '<label id="lbl_'+k.id+'">'+val+' '+k.unit+'</label>' +
+        '<input type="range" id="inp_'+k.id+'" value="'+val+'" min="0" max="'+k.max+'" step="1" oninput="setKpiRange(\''+k.id+'\',\''+k.unit+'\',this.value)" style="accent-color:'+s.color+'">' +
+        '</div>';
+    }
+    return '<div class="mkpi-block" style="background:'+s.color+'10;border:1px solid '+s.color+'25">' +
+      '<div class="mkpi-name">'+k.name+'</div>' +
+      '<div class="mkpi-target">Meta: '+k.target+'</div>' +
+      inputEl + '</div>';
+  }).join('');
+
+  var slider = document.getElementById('mSlider');
+  slider.value = gst.progress;
+  slider.style.accentColor = s.color;
+  document.getElementById('mProgPct').style.color = s.color;
+  document.getElementById('mProgPct').textContent = gst.progress + '%';
+
+  var saveBtn = document.getElementById('mSave');
+  saveBtn.style.background = s.color + '28';
+  saveBtn.style.border = '1px solid ' + s.color + '55';
+  saveBtn.style.color = s.color;
+
+  document.getElementById('overlay').classList.add('open');
+}
+
+function setBool(kid, val) {
+  tempKpis[kid] = val;
+  var yBtn = document.getElementById('btn_yes_'+kid);
+  var nBtn = document.getElementById('btn_no_'+kid);
+  if (yBtn) { yBtn.className = 'bool-btn' + (val ? ' bool-yes' : ''); }
+  if (nBtn) { nBtn.className = 'bool-btn' + (!val ? ' bool-no' : ''); }
+}
+function setKpi(kid, val) { tempKpis[kid] = parseFloat(val) || 0; }
+function setKpiRange(kid, unit, val) {
+  tempKpis[kid] = parseFloat(val);
+  var lbl = document.getElementById('lbl_'+kid);
+  if (lbl) lbl.textContent = val + ' ' + unit;
+}
+
+document.getElementById('mSlider').oninput = function() {
+  document.getElementById('mProgPct').textContent = this.value + '%';
+};
+document.getElementById('mSave').onclick = function() {
+  if (activeGoalIdx >= 0) {
+    var g = goals[activeGoalIdx];
+    state[g.id].progress = parseInt(document.getElementById('mSlider').value);
+    for (var k in tempKpis) { state[g.id].kpis[k] = tempKpis[k]; }
+    trySave();
+    renderCards();
+  }
+  document.getElementById('overlay').classList.remove('open');
+};
+document.getElementById('mClose').onclick = function() {
+  document.getElementById('overlay').classList.remove('open');
+};
+document.getElementById('overlay').onclick = function(e) {
+  if (e.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('open');
+  }
+};
+
+// ── CLOCK ──────────────────────────────────────────────────────
+function tick() {
+  var n = new Date();
+  document.getElementById('clock').textContent = n.toLocaleTimeString('es-ES');
+  var d = n.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dateStr').textContent = d.charAt(0).toUpperCase()+d.slice(1);
+}
+
+// ── QUOTES ─────────────────────────────────────────────────────
+var qi = 0;
+var qEl = document.getElementById('quoteEl');
+qEl.style.transition = 'opacity .5s';
+function rotateQuote() {
+  qEl.style.opacity = '0';
+  setTimeout(function() { qEl.textContent = QUOTES[qi++ % QUOTES.length]; qEl.style.opacity = '1'; }, 500);
+}
+rotateQuote();
+
+// ── INIT ───────────────────────────────────────────────────────
+renderCards();
+renderYears();
+tick();
+setInterval(tick, 1000);
+setInterval(rotateQuote, 13000);
+</script>
+</body>
+</html>
